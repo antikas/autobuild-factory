@@ -24,6 +24,8 @@ import json, os, sys
 from pathlib import Path
 mode = sys.argv[1]
 Path("argv.json").write_text(json.dumps(sys.argv[2:]), encoding="utf-8")
+with Path("invocations.log").open("a", encoding="utf-8") as trace:
+    trace.write("1\n")
 header = sys.stdin.read()
 if "SSLKEYLOGFILE" in os.environ:
     sys.stderr.write("SSLKEYLOGFILE leaked")
@@ -31,6 +33,9 @@ if "SSLKEYLOGFILE" in os.environ:
 if not header.startswith("Authorization: Bearer ") or "@-" not in sys.argv:
     sys.stderr.write("no bearer header on stdin")
     sys.exit(3)
+if mode == "certificate-failure":
+    sys.stderr.write("curl: (60) SSL certificate verify failed for " + header)
+    sys.exit(60)
 if mode == "echo":
     sys.stderr.write("refused " + header)
     sys.exit(22)
@@ -81,8 +86,28 @@ def test_the_meter_child_gets_the_token_on_stdin_only_and_without_sslkeylogfile(
     assert reading.ok, reading.error
     assert reading.limits[0].percent == 91
     argv = json.loads((output / "argv.json").read_text(encoding="utf-8"))
-    assert "--ssl-no-revoke" in argv and "@-" in argv
+    assert "@-" in argv
+    assert not {"--ssl-no-revoke", "--insecure", "-k", "--ssl-revoke-best-effort"} & set(argv)
     assert all(SENTINEL not in part for part in argv)
+    assert _files_containing(tmp_path, SENTINEL, tmp_path / "secrets") == []
+
+
+def test_a_certificate_failure_is_sanitized_without_a_tls_weakening_retry(tmp_path: Path) -> None:
+    meter, output = _meter(tmp_path, "certificate-failure")
+
+    reading = meter.read(CLAUDE_SUBSCRIPTION_METER)
+
+    assert reading.ok is False
+    assert reading.failure is not None
+    assert "exit 60" in reading.error
+    assert "<redacted>" in reading.error
+    assert SENTINEL not in reading.error and SENTINEL not in repr(reading)
+    argv = json.loads((output / "argv.json").read_text(encoding="utf-8"))
+    assert argv[:2] == ["-q", "-s"]
+    assert "@-" in argv
+    assert not {"--ssl-no-revoke", "--insecure", "-k", "--ssl-revoke-best-effort"} & set(argv)
+    assert all(SENTINEL not in part for part in argv)
+    assert (output / "invocations.log").read_text(encoding="utf-8") == "1\n"
     assert _files_containing(tmp_path, SENTINEL, tmp_path / "secrets") == []
 
 

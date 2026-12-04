@@ -170,7 +170,7 @@ def test_the_token_reaches_curl_only_on_stdin(tmp_path: Path) -> None:
     [request] = command.requests
     assert request.argv[:2] == ("curl", "-q")
     assert request.redact == (SENTINEL,)
-    assert "--ssl-no-revoke" in request.argv
+    assert not {"--ssl-no-revoke", "--insecure", "-k", "--ssl-revoke-best-effort"} & set(request.argv)
     assert USAGE_ENDPOINT in request.argv
     assert ("-H", "@-") == request.argv[request.argv.index("@-") - 1 : request.argv.index("@-") + 1]
     assert all(SENTINEL not in part for part in request.argv)

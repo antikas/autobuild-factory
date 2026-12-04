@@ -9,8 +9,8 @@ or stop working without notice, so every failure becomes a reading with
 The token is read from the Claude Code credentials file on every call and handed
 to curl on standard input through a pipe (curl reads the header with ``-H @-``).
 It is never placed on a command line, written to disk, kept on the adapter or
-included in an error. curl runs with ``--ssl-no-revoke`` and without
-``SSLKEYLOGFILE``, so no Python TLS stack is on the meter path.
+included in an error. curl keeps its default certificate and revocation checks
+and runs without ``SSLKEYLOGFILE``, so no Python TLS stack is on the meter path.
 
 curl appends the response status and the ``retry-after`` value to the body; no
 other response header and no request header is captured. The stored expiry of
@@ -259,7 +259,6 @@ class ClaudeUsageMeterAdapter:
             "-s",
             "-w",
             _WRITE_OUT,
-            "--ssl-no-revoke",
             "--max-time",
             str(CURL_MAX_SECONDS),
             USAGE_ENDPOINT,
