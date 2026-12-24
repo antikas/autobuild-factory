@@ -33,7 +33,7 @@ A lane is one coding assistant that you have set up for AutoBuild. Each seat run
 | `claude-code` | The `claude` command | `claude auth status --json` reports `loggedIn` or `authenticated` as true |
 | `codex` | The `codex` command | `codex login status` exits 0 and its output does not contain "not logged" |
 | `github-copilot` | The `copilot` command | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN` is set, or else `gh auth status` exits 0, which needs the GitHub CLI |
-| `claude-sdk` | `pip install "autobuild-factory[sdk]==0.12.0"` | The lane's `key_file` names a file that can be read and is not empty |
+| `claude-sdk` | `pip install "autobuild-factory[sdk]==0.12.2"` | The lane's `key_file` names a file that can be read and is not empty |
 
 AutoBuild checks each command-line lane with a version command and a sign-in command, each with a 20-second time limit, and neither of them calls a model. The Copilot check accepts a token variable without testing the token, so a wrong token passes the check and fails at the first seat. The `claude-sdk` check also fails when the SDK is not installed, or when the `key_file` value is unset or contains `"`, `$` or a backtick. Every seat on every lane runs without `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, even when your own shell sets them.
 
@@ -136,7 +136,7 @@ The campaign, its lane check at launch, `autobuild preflight`, `autobuild subscr
 autobuild usage
 ```
 
-A rate-limited answer is a reading in which the meter itself refused to answer, with HTTP 429 or the error type `rate_limit_error`. Its error reads `claude-subscription meter rate-limited, next read at <time>`, and no process on the scratch root asks the meter again before that time. The time is the one the meter gave in its `retry-after` answer. When it gave none, the time is 300 seconds after the refusal, and it is never less than 60 seconds after the refusal.
+A rate-limited answer is a reading in which the meter itself refused to answer, with HTTP 429 or the error type `rate_limit_error`. Its error reads `claude-subscription meter rate-limited, next read at <time>`, and no process on the scratch root asks the meter again before that time. The time is the one the meter gave in its `retry-after` answer. When it gives zero or a date that is not in the future, the pause is 120 seconds. When it gave none, the time is 300 seconds after the refusal, and it is never less than 60 seconds after the refusal.
 
 A failed reading is handled in one of two ways, depending on whether a good reading in this run has already reached `warn_percent`. Until one has, `allow` records `usage.meter_failed` and starts the seat without a reading. Under `refuse`, AutoBuild tries again every 300 seconds, up to three times, and then parks the item with a reason that ends `:usage_meter_unavailable`, without cooling a lane. Once a good reading has reached the warning level, a failed reading holds the seat whatever `on_probe_failure` says. AutoBuild then reads again every 300 seconds, and when the hold outlasts `run.hold_limit_seconds`, six hours by default, the item parks with a reason that ends `:usage_meter_unavailable`.
 

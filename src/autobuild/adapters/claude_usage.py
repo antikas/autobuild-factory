@@ -124,6 +124,8 @@ def rate_limited_reading(meter_id: str, retry_after: str, fetched_at: str) -> Us
 
     fetched = datetime.fromisoformat(fetched_at)
     wait = _retry_seconds(retry_after, fetched)
+    if wait == 0:
+        wait = 2 * SHARED_READING_SECONDS
     for seconds in (RATE_LIMIT_HOLD_SECONDS if wait is None else wait, RATE_LIMIT_HOLD_SECONDS):
         try:
             due = fetched + timedelta(seconds=max(SHARED_READING_SECONDS, seconds))

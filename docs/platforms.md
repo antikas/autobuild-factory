@@ -25,14 +25,14 @@ The package installs the `autobuild` command only, and `python -m autobuild` run
 In PowerShell or the command prompt, install the package into the Python you will run AutoBuild from, and add the `sdk` part when you use the `claude-sdk` lane:
 
 ```
-python -m pip install autobuild-factory==0.12.0
-python -m pip install "autobuild-factory[sdk]==0.12.0"
+python -m pip install autobuild-factory==0.12.2
+python -m pip install "autobuild-factory[sdk]==0.12.2"
 ```
 
 With uv, run it without installing it:
 
 ```
-uvx --from autobuild-factory==0.12.0 autobuild preflight
+uvx --from autobuild-factory==0.12.2 autobuild preflight
 ```
 
 Windows limits the length of a file path, and every path AutoBuild writes starts with the scratch root described below. AutoBuild keeps its own folder names short for this reason, but a deep scratch root still lengthens every nested test folder. Set `[run] scratch_root` to a short folder, such as `C:\ab`, when your tests create deep folder trees.
@@ -42,8 +42,8 @@ Windows limits the length of a file path, and every path AutoBuild writes starts
 In the Terminal, install the package and, when you use the `claude-sdk` lane, its `sdk` part. Keep the quotation marks, because the shell would otherwise read the square brackets:
 
 ```
-python3 -m pip install autobuild-factory==0.12.0
-python3 -m pip install "autobuild-factory[sdk]==0.12.0"
+python3 -m pip install autobuild-factory==0.12.2
+python3 -m pip install "autobuild-factory[sdk]==0.12.2"
 ```
 
 These commands use `python3`. When your system has a `python3` command and no `python` command, use `python3` in `validator.argv` as well. The `validator-runnable` setup check looks the first word of that list up on `PATH`, and a shell alias or function does not count. With uv, the `uvx` command from the Windows part works unchanged.
@@ -53,8 +53,8 @@ These commands use `python3`. When your system has a `python3` command and no `p
 In your shell, install the package the same way as on macOS:
 
 ```
-python3 -m pip install autobuild-factory==0.12.0
-python3 -m pip install "autobuild-factory[sdk]==0.12.0"
+python3 -m pip install autobuild-factory==0.12.2
+python3 -m pip install "autobuild-factory[sdk]==0.12.2"
 ```
 
 The `python3` point from the macOS part applies here too: some Linux systems have a `python3` command and no `python` command, and then a validator that starts with `python` fails the `validator-runnable` setup check. The `uvx` command works unchanged.

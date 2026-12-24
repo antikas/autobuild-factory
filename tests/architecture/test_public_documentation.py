@@ -27,15 +27,15 @@ from autobuild.domain import CampaignStopReason
 ROOT = Path(__file__).resolve().parents[2]
 
 PAGES = {
-    "README.md": "aa3a2848614377d6947e0ad74f5d60e7ab51af9db751c82ce8191f139204cad3",
+    "README.md": "1323daf99e171cd0948806947ef71e736c9646138d0670b51e21328337b4cbf6",
     "docs/architecture.md": "192cf8f44fc33d342c8293dedfb256161afd22aa006c914d8df6e1b9c4dc5f84",
-    "docs/getting-started.md": "d665bf418b6334cd3c498030fa4d1274d8bf91543b12d6361a1a7c7dd401cedf",
-    "docs/lanes-and-usage.md": "00043e48c64d8521143342af6fe63b3e787672c6043270b7f4cab7470d5c986f",
-    "docs/platforms.md": "e9223fe76cdb8d68b131fad51f5319085d6ef4e6633d9554bd9937aa36e8d0da",
-    "docs/reference/commands.md": "2c9df29c4e8c7ce67d08ce1bd9e023285539ac76afea27ffacebd1a6c67c7851",
+    "docs/getting-started.md": "3804225e9c41e6b29dd96d013452d74cbb8f8d92c22efc11ed66116f1c46d1df",
+    "docs/lanes-and-usage.md": "e3593ceeb9f7ab63b9000b8c415a7d822ba5778dba2527714e6e12eeacec69bb",
+    "docs/platforms.md": "9531e4014c5d6e93d5806b44ba49072e32509d266d1e5d457212f8162987d33f",
+    "docs/reference/commands.md": "bf0396b498411c5b675ba8dc2e5f4a80b19e732a57ae2397978c90f4bb8b2601",
     "docs/reference/events-and-records.md": "3e04b5c04cb01834673f5e4983903fccaefaa272042de746e9a77de117f3461a",
-    "docs/reference/harness-adapters.md": "7d9a0f68f7756f361bdcdaef11b2ee07ddd8d8684604006645e5ebbd1afdf801",
-    "docs/reference/profile.md": "ad03b54bf53eb9c733ff921991241cc2875fbf5c2aab4be2046ea4b797e1264d",
+    "docs/reference/harness-adapters.md": "989bf6c10cdbd5e9d34f7ad97c87d8d67ccd7654d8d23d75e5ea0946d020c7f3",
+    "docs/reference/profile.md": "4adfebb0283253273bab264043c72b8c40010d67a9b3d6e69e8d3fe01aac326d",
     "docs/running-campaigns.md": "648ed822a066acc13186e3b0caed3c7cd223e966f6629033edca89e7ca9e5912",
     "docs/trackers.md": "a8fccdec54d198dad51a8e1934086797f04dd5285f8746afd56501d9e4904b8e",
     "docs/writing-briefs.md": "d824da8ec47485d544bc349e0c0257e11764fc86b71a9435063742edc750325f",

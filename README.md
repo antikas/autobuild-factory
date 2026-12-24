@@ -182,19 +182,19 @@ Platform and coding assistant are separate choices. AutoBuild picks its process 
 ### Install
 
 ```
-pip install autobuild-factory==0.12.0
+pip install autobuild-factory==0.12.2
 ```
 
 For the `claude-sdk` lane, install the `sdk` part as well:
 
 ```
-pip install "autobuild-factory[sdk]==0.12.0"
+pip install "autobuild-factory[sdk]==0.12.2"
 ```
 
 This installs the `autobuild` command, and `python -m autobuild` runs the same program. With uv you can run it without installing, for example:
 
 ```
-uvx --from autobuild-factory==0.12.0 autobuild preflight
+uvx --from autobuild-factory==0.12.2 autobuild preflight
 ```
 
 ### A first run
