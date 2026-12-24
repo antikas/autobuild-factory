@@ -196,7 +196,7 @@ Every seat also receives `DO_NOT_TRACK=1`, `DISABLE_TELEMETRY=1`, `DISABLE_ERROR
 
 **The usage meter.** The lane always declares the meter `claude-subscription`, and AutoBuild reads it only when the profile has a `[usage]` table. The meter reads the Claude subscription allowance from an endpoint that is undocumented and may change or stop working without notice. It needs `curl` on `PATH` and Claude Code's own sign-in. AutoBuild never prints the sign-in or stores it.
 
-Readers that use the same scratch root share one reading per meter for 60 seconds (fixed in the code), a failed reading included. When the endpoint answers with a rate limit, the shared reading holds that answer until the time its `retry-after` gives. When it gives none, the hold is 300 seconds, and it always lasts at least 60 seconds; both figures are fixed in the code. A reading can also fail with `sign-in expired: run Claude once in this venue to refresh it`; run Claude Code once on that machine, as the message says. A limit can be scoped to a model by a label, such as a model family name. It covers a seat when every word of the label appears in the seat's model name, and the label's digits are ignored.
+Readers that use the same scratch root share one reading per meter for 60 seconds (fixed in the code), a failed reading included. When the endpoint answers with a rate limit, the shared reading holds that answer until the time its `retry-after` gives. If it gives zero or a date that is not in the future, the pause is 120 seconds. When it gives none, the hold is 300 seconds, and it always lasts at least 60 seconds; these figures are fixed in the code. A reading can also fail with `sign-in expired: run Claude once in this venue to refresh it`; run Claude Code once on that machine, as the message says. A limit can be scoped to a model by a label, such as a model family name. It covers a seat when every word of the label appears in the seat's model name, and the label's digits are ignored.
 
 **Not supported.** Under subscription routing the lane accepts one model only. A limit that Claude Code reports only in its prose output is never read.
 
@@ -311,7 +311,7 @@ For telemetry every seat receives `DO_NOT_TRACK=1` only.
 **Install and sign in.** Install AutoBuild with its `sdk` part, which adds `claude-agent-sdk>=0.2.168,<0.2.169`:
 
 ```
-pip install "autobuild-factory[sdk]==0.12.0"
+pip install "autobuild-factory[sdk]==0.12.2"
 ```
 
 This lane runs on an API key, which it reads from the file that `key_file` names in `[lanes.claude-sdk]`. AutoBuild never prints the key or stores it. The adapter runs inside the campaign process, and the SDK starts its bundled Claude Code command as a child process, which runs the tools. AutoBuild imports the SDK only when the lane is probed or runs a seat, so a profile without this lane needs no extra part.

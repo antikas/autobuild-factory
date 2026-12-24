@@ -37,7 +37,7 @@ You are on the repository's default branch, and it is also the default branch of
 Install the package into the environment you will run it from. A virtual environment inside the repository needs its `.gitignore` entry:
 
 ```
-pip install autobuild-factory==0.12.0
+pip install autobuild-factory==0.12.2
 ```
 
 This installs the `autobuild` command, and `python -m autobuild` runs the same program. Confirm that the command is on your `PATH`:

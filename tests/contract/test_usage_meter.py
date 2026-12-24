@@ -281,14 +281,17 @@ RATE_LIMIT_BODY = json.dumps({"type": "error", "error": {"type": "rate_limit_err
     ("retry_after", "retry_at"),
     [
         ("241", "2026-10-21T20:04:01+00:00"),
-        ("0", "2026-10-21T20:01:00+00:00"),
+        ("0", "2026-10-21T20:02:00+00:00"),
+        ("1", "2026-10-21T20:01:00+00:00"),
+        ("Wed, 21 Oct 2026 19:59:59 GMT", "2026-10-21T20:02:00+00:00"),
+        ("Wed, 21 Oct 2026 20:00:00 GMT", "2026-10-21T20:02:00+00:00"),
         ("Wed, 21 Oct 2026 20:10:00 GMT", "2026-10-21T20:10:00+00:00"),
         ("", "2026-10-21T20:05:00+00:00"),
         ("soon", "2026-10-21T20:05:00+00:00"),
         ("%header{retry-after}", "2026-10-21T20:05:00+00:00"),
         ("9" * 30, "2026-10-21T20:05:00+00:00"),
     ],
-    ids=["seconds", "zero", "date", "absent", "unreadable", "old-curl", "unrepresentable"],
+    ids=["seconds", "zero", "one", "past-date", "equal-date", "date", "absent", "unreadable", "old-curl", "unrepresentable"],
 )
 def test_a_429_is_a_rate_limited_reading_with_the_meters_retry_time(
     tmp_path: Path, retry_after: str, retry_at: str
@@ -300,6 +303,18 @@ def test_a_429_is_a_rate_limited_reading_with_the_meters_retry_time(
     assert reading.ok is False and reading.failure is UsageFailure.RATE_LIMITED
     assert reading.retry_at == retry_at
     assert reading.error == f"{CLAUDE_SUBSCRIPTION_METER} meter rate-limited, next read at {retry_at}"
+
+
+def test_a_fractional_fetch_rounds_the_retry_time_up(tmp_path: Path) -> None:
+    command = scripted(tmp_path, answered(429, "0", RATE_LIMIT_BODY))
+    meter = ClaudeUsageMeterAdapter(
+        command, tmp_path / "usage", credentials_path=credentials(tmp_path),
+        now=lambda: NOW.replace(microsecond=1),
+    )
+
+    reading = meter.read(CLAUDE_SUBSCRIPTION_METER)
+
+    assert reading.retry_at == "2026-10-21T20:02:01+00:00"
 
 
 def test_a_429_without_a_json_body_is_still_rate_limited(tmp_path: Path) -> None:

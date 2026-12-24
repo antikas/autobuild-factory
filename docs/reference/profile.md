@@ -515,6 +515,7 @@ These values look like settings, and they are fixed in the code. No profile key 
 | `high` | The ceiling of the effort raise after a failed validator. |
 | Three delivery attempts | A delivery that loses three times to a moved target or a rejected push parks with `delivery_contended`. |
 | 60 seconds | How long one allowance meter reading is shared. |
+| 120 seconds | The pause after the Claude meter gives zero or a non-future date as its retry time. |
 | 300 seconds | The wait between meter retries under `on_probe_failure = "refuse"`, and the hold after the Claude meter answers a request with a rate limit and gives no retry time. |
 | Three meter retries | Under `on_probe_failure = "refuse"`, before the item parks with a reason that ends `:usage_meter_unavailable`. |
 | 600 seconds | How often a hold after a failed batch validation checks the target again. |

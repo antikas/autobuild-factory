@@ -8,13 +8,14 @@ from pathlib import Path
 
 import pytest
 
+from autobuild.adapters.claude_usage import CLAUDE_SUBSCRIPTION_METER, rate_limited_reading
 from autobuild.adapters.codex_subscription import CompositeUsageMeterAdapter
 from autobuild.adapters.usage_cache import (
     CACHE_SECONDS,
     RATE_LIMIT_HOLD_SECONDS,
     SharedUsageMeterCache,
 )
-from autobuild.domain import AdapterIdentity, UsageLimit, UsageLimitKind, UsageReading
+from autobuild.domain import AdapterIdentity, UsageFailure, UsageLimit, UsageLimitKind, UsageReading
 from autobuild.testing import FakeUsageMeter
 
 METER = "meter-a"
@@ -79,6 +80,54 @@ def test_another_failure_keeps_the_ordinary_sharing_window(tmp_path: Path) -> No
 
     assert inner.reads == [METER, METER]
     assert reading.ok
+
+
+def test_zero_retry_is_shared_until_due_then_one_fresh_read_is_shared(tmp_path: Path) -> None:
+    limited = rate_limited_reading(CLAUDE_SUBSCRIPTION_METER, "0", FETCHED.isoformat())
+    assert limited.failure is UsageFailure.RATE_LIMITED
+    assert limited.retry_at == (FETCHED + timedelta(seconds=120)).isoformat()
+
+    earlier = UsageReading(
+        CLAUDE_SUBSCRIPTION_METER, True, (), "", False, (FETCHED - timedelta(seconds=60)).isoformat()
+    )
+    fresh = UsageReading(
+        CLAUDE_SUBSCRIPTION_METER, True, (), "", False, (FETCHED + timedelta(seconds=120)).isoformat()
+    )
+    inner = FakeUsageMeter(AdapterIdentity("meter", "1"), readings={
+        CLAUDE_SUBSCRIPTION_METER: [earlier, limited, fresh],
+    })
+    clock = Clock(FETCHED - timedelta(seconds=60))
+    first = SharedUsageMeterCache(inner, tmp_path, now=clock)
+    second = SharedUsageMeterCache(inner, tmp_path, now=clock)
+    assert first.read(CLAUDE_SUBSCRIPTION_METER) == earlier
+    clock.moment = FETCHED
+    assert first.read(CLAUDE_SUBSCRIPTION_METER) == limited
+    assert second.last_good(CLAUDE_SUBSCRIPTION_METER) == earlier
+    for age in (0, 61, 119):
+        clock.moment = FETCHED + timedelta(seconds=age)
+        assert first.read(CLAUDE_SUBSCRIPTION_METER) == limited
+        assert second.read(CLAUDE_SUBSCRIPTION_METER) == limited
+        assert inner.reads == [CLAUDE_SUBSCRIPTION_METER] * 2
+    clock.moment = FETCHED + timedelta(seconds=120)
+    assert first.read(CLAUDE_SUBSCRIPTION_METER) == fresh
+    assert second.read(CLAUDE_SUBSCRIPTION_METER) == fresh
+    assert inner.reads == [CLAUDE_SUBSCRIPTION_METER] * 3
+
+
+def test_another_meter_keeps_its_own_sharing_window(tmp_path: Path) -> None:
+    limited = UsageReading.rate_limited(METER, (FETCHED + timedelta(seconds=120)).isoformat(), FETCHED.isoformat())
+    other = "meter-b"
+    first_other = UsageReading(other, True, (), "", False, FETCHED.isoformat())
+    next_other = UsageReading(other, True, (), "", False, (FETCHED + timedelta(seconds=60)).isoformat())
+    inner = FakeUsageMeter(AdapterIdentity("meter", "1"), readings={METER: [limited], other: [first_other, next_other]})
+    clock = Clock(FETCHED)
+    cache = SharedUsageMeterCache(inner, tmp_path, now=clock)
+    assert cache.read(METER) == limited
+    assert cache.read(other) == first_other
+    clock.moment += timedelta(seconds=60)
+    assert cache.read(METER) == limited
+    assert cache.read(other) == next_other
+    assert inner.reads == [METER, other, other]
 
 
 class ProviderMeter:
